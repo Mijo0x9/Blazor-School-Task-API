@@ -1,10 +1,14 @@
 using MyApp.Components;
+using MyApp.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+
+// Register the Open Library service so pages can use it
+builder.Services.AddHttpClient<OpenLibraryService>();
 
 var app = builder.Build();
 

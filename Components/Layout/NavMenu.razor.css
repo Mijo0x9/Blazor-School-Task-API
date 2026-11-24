@@ -103,11 +103,35 @@
     }
 
     .nav-scrollable {
-        /* Never collapse the sidebar for wide screens */
+        /* Never collapse the sidebar for wide screens because that would be "bad" */
         display: block;
 
-        /* Allow sidebar to scroll for tall menus */
+        /* Allow sidebar to scroll for tall menus because why the fuck not, don't want to make someone mad by not doing that */
         height: calc(100vh - 3.5rem);
         overflow-y: auto;
     }
+}
+
+/* Each nav item sits in its own block with a subtle divider because it looks cool? I don't know tbh, just adding it anyways */
+.nav-block {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nav-block:last-of-type {
+    border-bottom: none;
+}
+
+.nav-block .nav-link {
+    display: block;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+    transition: background-color 0.15s ease;
+}
+
+.nav-block .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.nav-block .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2);
 }

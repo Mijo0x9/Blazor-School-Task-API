@@ -1,5 +1,8 @@
 @page "/boeken"
 @rendermode InteractiveServer
+@using MyApp.Models
+@using MyApp.Services
+@inject OpenLibraryService Api
 
 <PageTitle>Boeken</PageTitle>
 
@@ -7,15 +10,139 @@
 
 <section>
     <h2>Zoek een boek</h2>
-    <p>Hier komt een zoekveld.</p>
-</section>
+    <input type="text" @bind="searchTerm" @bind:event="oninput" @onkeydown="HandleKeyDown" placeholder="Zoek op titel of auteur..." />
+    <button class="btn btn-primary" @onclick="Search">Zoeken</button>
 
-<section>
-    <h2>Categorieën</h2>
-    <p>Hier komen snelkoppelingen naar vaste categorieën.</p>
+    <div class="category-selector">
+        <label for="categories">Categorie:</label>
+        <select id="categories" @bind="selectedCategory" @bind:event="onchange">
+            <option value="">Alle</option>
+            @foreach (var category in categories)
+            {
+                <option value="@category">@category</option>
+            }
+        </select>
+    </div>
 </section>
 
 <section>
     <h2>Resultaten</h2>
-    <p>Hier komen de boeken als kaarten te staan.</p>
+
+    @if (books == null)
+    {
+        <p>Zoek naar een boek om resultaten te zien.</p>
+    }
+    else
+    {
+        <div class="book-grid">
+            @foreach (var book in PageBooks)
+            {
+                <div class="book-grid-item">
+                    @if (book.CoverUrl != null)
+                    {
+                        <img src="@book.CoverUrl" alt="Cover van @book.Title" />
+                    }
+                    else
+                    {
+                        <div class="book-no-cover">Geen cover</div>
+                    }
+                    <div class="book-grid-title">@book.Title</div>
+                    <div class="book-grid-meta">@book.Author</div>
+                </div>
+            }
+        </div>
+
+        <div class="pagination">
+            <button class="btn btn-sm page-arrow" @onclick="PrevPage" disabled="@(currentPage <= 1)">&#9664;</button>
+            <span>@currentPage/@TotalPages</span>
+            <button class="btn btn-sm page-arrow" @onclick="NextPage" disabled="@(currentPage >= TotalPages)">&#9654;</button>
+            <button class="btn btn-sm btn-primary load-more" @onclick="LoadMore">Meer laden</button>
+        </div>
+    }
 </section>
+
+@code {
+    private string searchTerm = "";
+    private List<Book>? books;
+    private string selectedCategory = "";
+    private int currentPage = 1;
+
+    // How many books we pull down at once (3 pages of 30).
+    private const int FetchCount = 90;
+    // How many books we show per page.
+    private const int PageSize = 30;
+
+    // The preset categories shown in the dropdown.
+    private readonly List<string> categories = new()
+    {
+        "Fantasy",
+        "Science fiction",
+        "History"
+    };
+
+    // The books for the current page.
+    private List<Book> PageBooks =>
+        books?.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList() ?? new List<Book>();
+
+    private int TotalPages => books == null ? 0 : Math.Max(1, (int)Math.Ceiling(books.Count / (double)PageSize));
+
+    private async Task Search()
+    {
+        currentPage = 1;
+
+        // If a category is selected, use the subject endpoint.
+        if (!string.IsNullOrEmpty(selectedCategory))
+        {
+            books = await Api.SearchBySubjectAsync(selectedCategory.ToLower(), FetchCount);
+        }
+        else
+        {
+            books = await Api.SearchBooksAsync(searchTerm, FetchCount);
+        }
+    }
+
+    // Pressing Enter in the search box also triggers a search.
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Search();
+        }
+    }
+
+    private void PrevPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+        }
+    }
+
+    private void NextPage()
+    {
+        if (currentPage < TotalPages)
+        {
+            currentPage++;
+        }
+    }
+
+    // Fetches another 30 books and appends them, adding 3 more pages.
+    private async Task LoadMore()
+    {
+        var moreBooks = new List<Book>();
+
+        // Fetch the next batch starting after what we already have.
+        if (!string.IsNullOrEmpty(selectedCategory))
+        {
+            moreBooks = await Api.SearchBySubjectAsync(selectedCategory.ToLower(), FetchCount, books?.Count ?? 0);
+        }
+        else
+        {
+            moreBooks = await Api.SearchBooksAsync(searchTerm, FetchCount, books?.Count ?? 0);
+        }
+
+        // Add the new books to the existing list.
+        books ??= new List<Book>();
+        books.AddRange(moreBooks);
+    }
+}
