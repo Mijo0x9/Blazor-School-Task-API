@@ -1,19 +1,26 @@
 html, body {
     font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
 }
 
 a, .btn-link {
-    color: #006bb7;
+    color: #94a3b8;
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: #475569;
+    border-color: #334155;
+}
+
+.btn-primary:hover {
+    background-color: #334155;
+    border-color: #1e293b;
 }
 
 .btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #64748b;
 }
 
 .content {

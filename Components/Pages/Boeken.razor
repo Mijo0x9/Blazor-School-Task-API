@@ -10,18 +10,46 @@
 
 <section>
     <h2>Zoek een boek</h2>
-    <input type="text" @bind="searchTerm" @bind:event="oninput" @onkeydown="HandleKeyDown" placeholder="Zoek op titel of auteur..." />
-    <button class="btn btn-primary" @onclick="Search">Zoeken</button>
 
-    <div class="category-selector">
-        <label for="categories">Categorie:</label>
-        <select id="categories" @bind="selectedCategory" @bind:event="onchange">
-            <option value="">Alle</option>
-            @foreach (var category in categories)
-            {
-                <option value="@category">@category</option>
-            }
-        </select>
+    <div class="search-box">
+        <input type="text" @bind="searchTerm" @onkeydown="HandleKeyDown" @oninput="OnSearchInput" @onfocus="OnSearchFocus" @onblur="OnSearchBlur" placeholder="Zoek op titel, auteur of categorie..." />
+        <button class="btn btn-primary" @onclick="Search">Zoeken</button>
+
+        @if (showPredictions)
+        {
+            <div class="predictions">
+                @foreach (var suggestion in Predictions)
+                {
+                    <button type="button" class="prediction-item" @onmousedown:preventDefault="true" @onmousedown="() => SelectPrediction(suggestion)">
+                        @suggestion
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="filters">
+        <div class="filter">
+            <label for="category">Categorie:</label>
+            <select id="category" @bind="selectedCategory" @bind:event="onchange">
+                <option value="">Alle</option>
+                @foreach (var category in categories)
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </div>
+
+        <div class="filter">
+            <label for="language">Taal:</label>
+            <select id="language" @bind="selectedLanguage" @bind:event="onchange">
+                <option value="">Alle</option>
+                @foreach (var language in languages)
+                {
+                    <option value="@language">@language</option>
+                }
+            </select>
+        </div>
     </div>
 </section>
 
@@ -37,7 +65,7 @@
         <div class="book-grid">
             @foreach (var book in PageBooks)
             {
-                <div class="book-grid-item">
+                <a class="book-grid-item" href="@DetailUrl(book)">
                     @if (book.CoverUrl != null)
                     {
                         <img src="@book.CoverUrl" alt="Cover van @book.Title" />
@@ -48,7 +76,7 @@
                     }
                     <div class="book-grid-title">@book.Title</div>
                     <div class="book-grid-meta">@book.Author</div>
-                </div>
+                </a>
             }
         </div>
 
@@ -65,19 +93,40 @@
     private string searchTerm = "";
     private List<Book>? books;
     private string selectedCategory = "";
+    private string selectedLanguage = "";
     private int currentPage = 1;
+    private bool showPredictions = false;
 
     // How many books we pull down at once (3 pages of 30).
     private const int FetchCount = 90;
     // How many books we show per page.
     private const int PageSize = 30;
 
-    // The preset categories shown in the dropdown.
+    // The preset categories shown in the dropdown and predictions.
     private readonly List<string> categories = new()
     {
         "Fantasy",
         "Science fiction",
-        "History"
+        "History",
+        "Mystery",
+        "Romance",
+        "Horror",
+        "Adventure",
+        "Biography",
+        "Poetry",
+        "Classics",
+        "Young adult",
+        "Non-fiction"
+    };
+
+    // The languages shown in the filter dropdown.
+    private readonly List<string> languages = new()
+    {
+        "Engels",
+        "Nederlands",
+        "Frans",
+        "Duits",
+        "Spaans"
     };
 
     // The books for the current page.
@@ -86,9 +135,56 @@
 
     private int TotalPages => books == null ? 0 : Math.Max(1, (int)Math.Ceiling(books.Count / (double)PageSize));
 
+    // Categories that match what the user is typing, for the prediction dropdown.
+    // When the box is empty (just focused), show all categories.
+    private List<string> Predictions =>
+        string.IsNullOrEmpty(searchTerm)
+            ? categories
+            : categories.Where(c => c.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    // Builds the detail page URL for a book, extracting the work id.
+    private string DetailUrl(Book book)
+    {
+        var workId = book.WorkId;
+        if (workId != null && workId.Contains("/"))
+        {
+            workId = workId.Split('/').Last();
+        }
+        return $"/boek/{workId}";
+    }
+
+    // Shows the prediction dropdown while typing.
+    private void OnSearchInput(ChangeEventArgs e)
+    {
+        searchTerm = e.Value?.ToString() ?? "";
+        showPredictions = Predictions.Count > 0;
+    }
+
+    // Shows the prediction dropdown as soon as the box is focused.
+    private void OnSearchFocus()
+    {
+        showPredictions = true;
+    }
+
+    // Hides the prediction dropdown when focus leaves the box.
+    private void OnSearchBlur()
+    {
+        showPredictions = false;
+    }
+
+    // Selecting a category from the predictions fills the box and searches that category.
+    private void SelectPrediction(string category)
+    {
+        selectedCategory = category;
+        searchTerm = category;
+        showPredictions = false;
+        _ = Search();
+    }
+
     private async Task Search()
     {
         currentPage = 1;
+        showPredictions = false;
 
         // If a category is selected, use the subject endpoint.
         if (!string.IsNullOrEmpty(selectedCategory))

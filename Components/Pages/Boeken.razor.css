@@ -1,16 +1,64 @@
-.category-selector {
+.search-box {
+    position: relative;
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-box input {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.25rem;
+    border: 1px solid #475569;
+    background-color: #1e293b;
+    color: #e2e8f0;
+}
+
+.predictions {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 0.25rem;
+    margin-top: 0.25rem;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.prediction-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    background: none;
+    border: none;
+    color: #e2e8f0;
+    cursor: pointer;
+}
+
+.prediction-item:hover {
+    background-color: #334155;
+}
+
+.filters {
+    display: flex;
+    gap: 1rem;
     margin-top: 0.75rem;
+    flex-wrap: wrap;
 }
 
-.category-selector label {
+.filter label {
     margin-right: 0.5rem;
+    color: #94a3b8;
 }
 
-.category-selector select {
+.filter select {
     padding: 0.25rem 0.5rem;
     border-radius: 0.25rem;
-    border: 1px solid #ccc;
-    background-color: #fff;
+    border: 1px solid #475569;
+    background-color: #1e293b;
+    color: #e2e8f0;
 }
 
 .pagination {
@@ -23,14 +71,14 @@
     justify-content: center;
     gap: 1rem;
     padding: 0.75rem;
-    background-color: rgba(255, 255, 255, 0.95);
-    border-top: 1px solid #ddd;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+    background-color: rgba(15, 23, 42, 0.95);
+    border-top: 1px solid #334155;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
     z-index: 100;
 }
 
 .pagination span {
-    color: #666;
+    color: #94a3b8;
     min-width: 3rem;
     text-align: center;
 }
@@ -43,52 +91,87 @@
     justify-content: center;
     font-size: 0.9rem;
     line-height: 1;
+    color: #93c5fd;
+    background-color: #1e293b;
+    border: 1px solid #475569;
+}
+
+.page-arrow:hover:not(:disabled) {
+    color: #fff;
+    background-color: #334155;
+}
+
+.page-arrow:disabled {
+    color: #475569;
+    background-color: #1e293b;
+    border-color: #334155;
 }
 
 .load-more {
     margin-left: 1rem;
 }
 
-/* ---- Grid view: larger cover, name + info underneath, oh, and this looks cool, still need to come back here though later. ---- */
+/* ---- Grid view: larger cover, name + info underneath ---- */
 .book-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 1rem;
+    gap: 1.25rem;
     padding-bottom: 5rem;
 }
 
 .book-grid-item {
-    border: 1px solid #ddd;
-    border-radius: 0.5rem;
+    border: 1px solid #334155;
+    border-radius: 0.75rem;
     padding: 0.75rem;
     text-align: center;
-    background-color: #fff;
+    background-color: #1e293b;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+}
+
+.book-grid-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 
 .book-grid-item img {
     max-width: 100%;
     height: 180px;
     object-fit: contain;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0.25rem;
 }
 
 .book-no-cover {
+    width: 100%;
     height: 180px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #999;
-    background-color: #f5f5f5;
+    color: #64748b;
+    background-color: #0f172a;
     border-radius: 0.25rem;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
 }
 
 .book-grid-title {
     font-weight: bold;
     font-size: 0.9rem;
+    line-height: 1.3;
+    margin-bottom: 0.25rem;
+    color: #e2e8f0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }
 
 .book-grid-meta {
-    color: #666;
+    color: #94a3b8;
     font-size: 0.8rem;
 }

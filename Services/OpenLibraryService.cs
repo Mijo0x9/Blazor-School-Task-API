@@ -84,6 +84,56 @@ public class OpenLibraryService
 
         return books;
     }
+
+    // Fetches the details of a single work by its id (e.g. "OL82563W").
+    // Returns a BookDetail object, or null if the work can't be found.
+    public async Task<BookDetail?> GetWorkAsync(string workId)
+    {
+        // The Open Library work detail endpoint
+        string url = $"https://openlibrary.org/works/{workId}.json";
+
+        WorkResponse? response;
+        try
+        {
+            response = await _http.GetFromJsonAsync<WorkResponse>(url);
+        }
+        catch (HttpRequestException)
+        {
+            // The work couldn't be loaded (e.g. not found or no connection).
+            return null;
+        }
+
+        if (response == null)
+        {
+            return null;
+        }
+
+        // The description can be a plain string OR an object with a "value" property.
+        string? description = null;
+        if (response.Description is string str)
+        {
+            description = str;
+        }
+        else if (response.Description is DescriptionObject obj)
+        {
+            description = obj.Value;
+        }
+
+        // Use the first cover id if there is one.
+        string? coverId = response.Covers != null && response.Covers.Count > 0
+            ? response.Covers[0].ToString()
+            : null;
+
+        return new BookDetail
+        {
+            Title = response.Title,
+            Description = description,
+            Subjects = response.Subjects,
+            CoverId = coverId,
+            WorkId = response.Key,
+            AuthorKeys = response.Authors?.Select(a => a.Author?.Key).Where(k => k != null).Select(k => k!).ToList()
+        };
+    }
 }
 
 // These classes match the JSON that Open Library sends back.
@@ -133,4 +183,37 @@ public class SubjectWork
 public class SubjectAuthor
 {
     public string? Name { get; set; }
+}
+
+// The work detail endpoint returns this shape.
+public class WorkResponse
+{
+    public string? Title { get; set; }
+
+    // The description can be a string OR an object with a "value" property.
+    public object? Description { get; set; }
+
+    public List<string>? Subjects { get; set; }
+
+    public List<int>? Covers { get; set; }
+
+    public string? Key { get; set; }
+
+    public List<WorkAuthor>? Authors { get; set; }
+}
+
+public class WorkAuthor
+{
+    public WorkAuthorRef? Author { get; set; }
+}
+
+public class WorkAuthorRef
+{
+    public string? Key { get; set; }
+}
+
+// Used when the description is an object like { "type": "/type/text", "value": "..." }.
+public class DescriptionObject
+{
+    public string? Value { get; set; }
 }
