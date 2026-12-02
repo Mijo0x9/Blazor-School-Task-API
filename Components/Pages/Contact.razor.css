@@ -1,0 +1,52 @@
+form {
+    max-width: 32rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+button[type="submit"] {
+    margin-top: 0.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: #94a3b8;
+}
+
+.form-group ::deep .form-control {
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+}
+
+.form-group ::deep .form-control:focus {
+    background-color: #1e293b;
+    border-color: #64748b;
+    color: #e2e8f0;
+}
+
+.confirmation {
+    background-color: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    max-width: 32rem;
+}
+
+.confirmation dl {
+    margin: 0 0 1rem 0;
+}
+
+.confirmation dt {
+    color: #94a3b8;
+    font-weight: normal;
+    margin-top: 0.75rem;
+}
+
+.confirmation dd {
+    margin: 0;
+    color: #e2e8f0;
+}

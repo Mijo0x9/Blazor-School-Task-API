@@ -33,6 +33,11 @@ else
         <div class="book-detail-info">
             <h2>@book.Title</h2>
 
+            @if (book.FirstPublishDate != null)
+            {
+                <p class="book-meta">Eerste publicatie: @book.FirstPublishDate</p>
+            }
+
             @if (book.Description != null)
             {
                 <p class="book-description">@book.Description</p>
@@ -42,18 +47,74 @@ else
             {
                 <h3>Onderwerpen</h3>
                 <div class="book-subjects">
-                    @foreach (var subject in book.Subjects)
+                    @foreach (var subject in VisibleSubjects)
                     {
                         <span class="subject-tag">@subject</span>
+                    }
+                    @if (book.Subjects.Count > MaxVisibleSubjects)
+                    {
+                        <button type="button" class="subject-tag subject-more" @onclick="ToggleSubjects">
+                            @(showAllSubjects ? "Toon minder" : "Zie meer")
+                        </button>
                     }
                 </div>
             }
 
-            @if (book.OpenLibraryUrl != null)
+            @if (book.Genres != null && book.Genres.Count > 0)
             {
-                <p>
-                    <a href="@book.OpenLibraryUrl" target="_blank">Bekijk op Open Library</a>
-                </p>
+                <h3>Genres</h3>
+                <div class="book-subjects">
+                    @foreach (var genre in book.Genres)
+                    {
+                        <span class="subject-tag">@genre</span>
+                    }
+                </div>
+            }
+
+            @if (book.SubjectPlaces != null && book.SubjectPlaces.Count > 0)
+            {
+                <h3>Plaatsen</h3>
+                <div class="book-subjects">
+                    @foreach (var place in book.SubjectPlaces)
+                    {
+                        <span class="subject-tag">@place</span>
+                    }
+                </div>
+            }
+
+            @if (book.SubjectPeople != null && book.SubjectPeople.Count > 0)
+            {
+                <h3>Personen</h3>
+                <div class="book-subjects">
+                    @foreach (var person in book.SubjectPeople)
+                    {
+                        <span class="subject-tag">@person</span>
+                    }
+                </div>
+            }
+
+            @if (book.SubjectTimes != null && book.SubjectTimes.Count > 0)
+            {
+                <h3>Tijdsperiodes</h3>
+                <div class="book-subjects">
+                    @foreach (var time in book.SubjectTimes)
+                    {
+                        <span class="subject-tag">@time</span>
+                    }
+                </div>
+            }
+
+            @if (book.Links != null && book.Links.Count > 0)
+            {
+                <h3>Links</h3>
+                <ul class="book-links">
+                    @foreach (var link in book.Links)
+                    {
+                        <li>
+                            <a href="@link.Url" target="_blank" rel="noopener">@(link.Title ?? link.Url)</a>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>
@@ -65,6 +126,19 @@ else
 
     private BookDetail? book;
     private bool loading = true;
+    private bool showAllSubjects = false;
+
+    private const int MaxVisibleSubjects = 5;
+
+    private List<string> VisibleSubjects =>
+        showAllSubjects || book?.Subjects == null
+            ? book?.Subjects ?? new List<string>()
+            : book.Subjects.Take(MaxVisibleSubjects).ToList();
+
+    private void ToggleSubjects()
+    {
+        showAllSubjects = !showAllSubjects;
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -75,8 +149,7 @@ else
     {
         loading = true;
 
-        // The id may come in as "OL82563W" or "/works/OL82563W".
-        // Strip any prefix so we only keep the id.
+        // Strip any /works/ prefix.
         var workId = Id;
         if (workId != null && workId.Contains("/"))
         {

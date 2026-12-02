@@ -1,6 +1,7 @@
 namespace MyApp.Models;
 
-// Holds the detailed info about a single book/work.
+/* Book Models Details */
+
 public class BookDetail
 {
     public string? Title { get; set; }
@@ -9,10 +10,18 @@ public class BookDetail
     public string? CoverId { get; set; }
     public string? WorkId { get; set; }
     public List<string>? AuthorKeys { get; set; }
+    public string? FirstPublishDate { get; set; }
+    public List<string>? SubjectPlaces { get; set; }
+    public List<string>? SubjectPeople { get; set; }
+    public List<string>? SubjectTimes { get; set; }
+    public List<string>? Genres { get; set; }
+    public List<WorkLink>? Links { get; set; }
 
-    // Builds the cover image URL from the cover id, or null if there is none.
     public string? CoverUrl => CoverId == null ? null : $"https://covers.openlibrary.org/b/id/{CoverId}-L.jpg";
+}
 
-    // Builds a link to the work's Open Library page.
-    public string? OpenLibraryUrl => WorkId == null ? null : $"https://openlibrary.org/works/{WorkId}";
+public class WorkLink
+{
+    public string? Title { get; set; }
+    public string? Url { get; set; }
 }

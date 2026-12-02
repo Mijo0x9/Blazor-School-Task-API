@@ -1,0 +1,32 @@
+@using MyApp.Models
+
+<a class="book-grid-item" href="@DetailUrl">
+    @if (Book.CoverUrl != null)
+    {
+        <img src="@Book.CoverUrl" alt="Cover van @Book.Title" />
+    }
+    else
+    {
+        <div class="book-no-cover">Geen cover</div>
+    }
+    <div class="book-grid-title">@Book.Title</div>
+    <div class="book-grid-meta">@Book.Author</div>
+</a>
+
+@code {
+    [Parameter]
+    public Book Book { get; set; } = new();
+
+    private string DetailUrl
+    {
+        get
+        {
+            var workId = Book.WorkId;
+            if (workId != null && workId.Contains("/"))
+            {
+                workId = workId.Split('/').Last();
+            }
+            return $"/boek/{workId}";
+        }
+    }
+}

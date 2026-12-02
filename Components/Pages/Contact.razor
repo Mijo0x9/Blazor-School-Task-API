@@ -1,5 +1,8 @@
 @page "/contact"
 @rendermode InteractiveServer
+@using MyApp.Models
+
+
 
 <PageTitle>Contact</PageTitle>
 
@@ -9,7 +12,105 @@
     Vul onderstaand formulier in om een boek aan te vragen bij de schoolbibliotheek.
 </p>
 
-<section>
-    <h2>Boekaanvraag</h2>
-    <p>Hier komt het aanvraagformulier.</p>
-</section>
+@if (submitted)
+{
+    <section class="confirmation">
+        <h2>Bedankt voor je aanvraag!</h2>
+        <p>Hieronder zie je een overzicht van je ingevulde gegevens.</p>
+
+        <dl>
+            <dt>Naam</dt>
+            <dd>@request.Name</dd>
+
+            <dt>Klas</dt>
+            <dd>@request.Class</dd>
+
+            <dt>E-mail</dt>
+            <dd>@request.Email</dd>
+
+            <dt>Boektitel</dt>
+            <dd>@request.BookTitle</dd>
+
+            <dt>Auteur</dt>
+            <dd>@(string.IsNullOrEmpty(request.Author) ? "-" : request.Author)</dd>
+
+            <dt>Reden</dt>
+            <dd>@request.Reason</dd>
+
+            <dt>Gewenste datum</dt>
+            <dd>@(request.DesiredDate?.ToString("dd-MM-yyyy") ?? "-")</dd>
+        </dl>
+
+        <button class="btn btn-primary" @onclick="ResetForm">Nieuwe aanvraag</button>
+    </section>
+}
+else
+{
+    <section>
+        <h2>Boekaanvraag</h2>
+
+        <EditForm Model="@request" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+
+            <div class="form-group">
+                <label for="name">Naam</label>
+                <InputText id="name" class="form-control" @bind-Value="request.Name" />
+                <ValidationMessage For="() => request.Name" />
+            </div>
+
+            <div class="form-group">
+                <label for="class">Klas</label>
+                <InputText id="class" class="form-control" @bind-Value="request.Class" />
+                <ValidationMessage For="() => request.Class" />
+            </div>
+
+            <div class="form-group">
+                <label for="email">E-mail</label>
+                <InputText id="email" type="email" class="form-control" @bind-Value="request.Email" />
+                <ValidationMessage For="() => request.Email" />
+            </div>
+
+            <div class="form-group">
+                <label for="bookTitle">Boektitel</label>
+                <InputText id="bookTitle" class="form-control" @bind-Value="request.BookTitle" />
+                <ValidationMessage For="() => request.BookTitle" />
+            </div>
+
+            <div class="form-group">
+                <label for="author">Auteur (optioneel)</label>
+                <InputText id="author" class="form-control" @bind-Value="request.Author" />
+                <ValidationMessage For="() => request.Author" />
+            </div>
+
+            <div class="form-group">
+                <label for="reason">Reden</label>
+                <InputTextArea id="reason" class="form-control" rows="4" @bind-Value="request.Reason" />
+                <ValidationMessage For="() => request.Reason" />
+            </div>
+
+            <div class="form-group">
+                <label for="desiredDate">Gewenste datum</label>
+                <InputDate id="desiredDate" class="form-control" @bind-Value="request.DesiredDate" />
+                <ValidationMessage For="() => request.DesiredDate" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Verstuur aanvraag</button>
+        </EditForm>
+    </section>
+}
+
+@code {
+    private BookRequest request = new();
+    private bool submitted = false;
+
+    private void HandleValidSubmit()
+    {
+        submitted = true;
+    }
+
+    private void ResetForm()
+    {
+        request = new BookRequest();
+        submitted = false;
+    }
+}

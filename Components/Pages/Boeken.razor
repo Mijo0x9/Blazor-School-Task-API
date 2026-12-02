@@ -65,18 +65,7 @@
         <div class="book-grid">
             @foreach (var book in PageBooks)
             {
-                <a class="book-grid-item" href="@DetailUrl(book)">
-                    @if (book.CoverUrl != null)
-                    {
-                        <img src="@book.CoverUrl" alt="Cover van @book.Title" />
-                    }
-                    else
-                    {
-                        <div class="book-no-cover">Geen cover</div>
-                    }
-                    <div class="book-grid-title">@book.Title</div>
-                    <div class="book-grid-meta">@book.Author</div>
-                </a>
+                <BookCard Book="@book" />
             }
         </div>
 
@@ -97,12 +86,9 @@
     private int currentPage = 1;
     private bool showPredictions = false;
 
-    // How many books we pull down at once (3 pages of 30).
     private const int FetchCount = 90;
-    // How many books we show per page.
     private const int PageSize = 30;
 
-    // The preset categories shown in the dropdown and predictions.
     private readonly List<string> categories = new()
     {
         "Fantasy",
@@ -119,7 +105,6 @@
         "Non-fiction"
     };
 
-    // The languages shown in the filter dropdown.
     private readonly List<string> languages = new()
     {
         "Engels",
@@ -129,50 +114,32 @@
         "Spaans"
     };
 
-    // The books for the current page.
     private List<Book> PageBooks =>
         books?.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList() ?? new List<Book>();
 
     private int TotalPages => books == null ? 0 : Math.Max(1, (int)Math.Ceiling(books.Count / (double)PageSize));
 
-    // Categories that match what the user is typing, for the prediction dropdown.
-    // When the box is empty (just focused), show all categories.
     private List<string> Predictions =>
         string.IsNullOrEmpty(searchTerm)
             ? categories
             : categories.Where(c => c.Contains(searchTerm, StringComparison.OrdinalIgnoreCase)).ToList();
 
-    // Builds the detail page URL for a book, extracting the work id.
-    private string DetailUrl(Book book)
-    {
-        var workId = book.WorkId;
-        if (workId != null && workId.Contains("/"))
-        {
-            workId = workId.Split('/').Last();
-        }
-        return $"/boek/{workId}";
-    }
-
-    // Shows the prediction dropdown while typing.
     private void OnSearchInput(ChangeEventArgs e)
     {
         searchTerm = e.Value?.ToString() ?? "";
         showPredictions = Predictions.Count > 0;
     }
 
-    // Shows the prediction dropdown as soon as the box is focused.
     private void OnSearchFocus()
     {
         showPredictions = true;
     }
 
-    // Hides the prediction dropdown when focus leaves the box.
     private void OnSearchBlur()
     {
         showPredictions = false;
     }
 
-    // Selecting a category from the predictions fills the box and searches that category.
     private void SelectPrediction(string category)
     {
         selectedCategory = category;
@@ -186,7 +153,6 @@
         currentPage = 1;
         showPredictions = false;
 
-        // If a category is selected, use the subject endpoint.
         if (!string.IsNullOrEmpty(selectedCategory))
         {
             books = await Api.SearchBySubjectAsync(selectedCategory.ToLower(), FetchCount);
@@ -197,7 +163,6 @@
         }
     }
 
-    // Pressing Enter in the search box also triggers a search.
     private async Task HandleKeyDown(KeyboardEventArgs e)
     {
         if (e.Key == "Enter")
@@ -222,12 +187,10 @@
         }
     }
 
-    // Fetches another 30 books and appends them, adding 3 more pages.
     private async Task LoadMore()
     {
         var moreBooks = new List<Book>();
 
-        // Fetch the next batch starting after what we already have.
         if (!string.IsNullOrEmpty(selectedCategory))
         {
             moreBooks = await Api.SearchBySubjectAsync(selectedCategory.ToLower(), FetchCount, books?.Count ?? 0);
@@ -237,7 +200,6 @@
             moreBooks = await Api.SearchBooksAsync(searchTerm, FetchCount, books?.Count ?? 0);
         }
 
-        // Add the new books to the existing list.
         books ??= new List<Book>();
         books.AddRange(moreBooks);
     }

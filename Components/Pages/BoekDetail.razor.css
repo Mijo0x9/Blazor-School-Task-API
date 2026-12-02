@@ -25,6 +25,11 @@
     flex: 1;
 }
 
+.book-meta {
+    color: #94a3b8;
+    font-size: 0.95rem;
+}
+
 .book-description {
     line-height: 1.6;
     color: #cbd5e1;
@@ -43,6 +48,26 @@
     padding: 0.25rem 0.75rem;
     border-radius: 1rem;
     font-size: 0.85rem;
+}
+
+.subject-more {
+    background-color: #475569;
+    border: none;
+    cursor: pointer;
+}
+
+.subject-more:hover {
+    background-color: #64748b;
+}
+
+.book-links {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem 0;
+}
+
+.book-links li {
+    margin-bottom: 0.25rem;
 }
 
 .book-detail-info a {
